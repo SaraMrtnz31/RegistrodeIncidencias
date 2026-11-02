@@ -7,6 +7,7 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.Bundle
+import android.util.Log
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -44,8 +45,13 @@ import com.example.registrodeincidencias.ui.theme.RegistroDeIncidenciasTheme
 
 class MainActivity : ComponentActivity() {
 
+    // Etiqueta para identificar los mensajes en Logcat
+    private val tag = "TPIS1_LIFECYCLE"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        Log.d(tag, "onCreate: Activity creada")
 
         enableEdgeToEdge()
 
@@ -55,7 +61,38 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d(tag, "onStart: Activity visible")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d(tag, "onResume: Activity en primer plano")
+    }
+
+    override fun onPause() {
+        Log.d(tag, "onPause: Activity pierde el primer plano")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        Log.d(tag, "onStop: Activity deja de ser visible")
+        super.onStop()
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        Log.d(tag, "onRestart: Activity vuelve después de estar detenida")
+    }
+
+    override fun onDestroy() {
+        Log.d(tag, "onDestroy: Activity está siendo destruida")
+        super.onDestroy()
+    }
 }
+
 
 @Composable
 fun RegistroIncidencias() {
@@ -174,7 +211,7 @@ fun RegistroIncidencias() {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // NUEVA SECCIÓN: ACELERÓMETRO
+                // SECCIÓN DEL ACELERÓMETRO
                 SensorAcelerometro()
 
                 Spacer(modifier = Modifier.height(24.dp))

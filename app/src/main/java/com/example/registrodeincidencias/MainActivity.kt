@@ -1,4 +1,3 @@
-
 package com.example.registrodeincidencias
 
 import android.content.Context
@@ -24,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -93,15 +93,20 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-
 @Composable
 fun RegistroIncidencias() {
 
-    var titulo by remember { mutableStateOf("") }
-    var descripcion by remember { mutableStateOf("") }
+    var titulo by rememberSaveable {
+        mutableStateOf("")
+    }
 
-    // Prioridad seleccionada
-    var prioridad by remember { mutableStateOf("Media") }
+    var descripcion by remember {
+        mutableStateOf("")
+    }
+
+    var prioridad by remember {
+        mutableStateOf("Media")
+    }
 
     val focusManager = LocalFocusManager.current
 
@@ -429,7 +434,6 @@ fun RegistroIncidencias() {
     }
 }
 
-
 @Composable
 fun SensorAcelerometro() {
 
@@ -561,7 +565,6 @@ fun SensorAcelerometro() {
     }
 }
 
-
 @Composable
 fun PrioridadItem(
     texto: String,
@@ -601,7 +604,6 @@ fun PrioridadItem(
         }
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable

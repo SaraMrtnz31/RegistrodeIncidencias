@@ -1,6 +1,7 @@
 package com.example.registrodeincidencias
 
 import android.content.Context
+import android.content.res.Configuration
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -11,6 +12,9 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,11 +27,11 @@ import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -43,10 +47,31 @@ import com.example.registrodeincidencias.ui.theme.RegistroDeIncidenciasTheme
 
 // SARA PORTILLO 2924042022
 
+// ViewModel encargado de administrar el título y la prioridad de la incidencia.
+class IncidenciaViewModel : ViewModel() {
+
+    var titulo by mutableStateOf("")
+        private set
+
+    var prioridad by mutableStateOf("Media")
+        private set
+
+    fun actualizarTitulo(valor: String) {
+        titulo = valor
+    }
+
+    fun seleccionarPrioridad(valor: String) {
+        prioridad = valor
+    }
+}
+
 class MainActivity : ComponentActivity() {
 
     // Etiqueta para identificar los mensajes en Logcat
     private val tag = "TPIS1_LIFECYCLE"
+
+    // ViewModel asociado a esta Activity.
+    private lateinit var incidenciaViewModel: IncidenciaViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,9 +80,12 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
+        // ViewModelProvider conserva la misma instancia durante cambios de configuración.
+        incidenciaViewModel = ViewModelProvider(this)[IncidenciaViewModel::class.java]
+
         setContent {
             RegistroDeIncidenciasTheme {
-                RegistroIncidencias()
+                RegistroIncidencias(vm = incidenciaViewModel)
             }
         }
     }
@@ -94,18 +122,21 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun RegistroIncidencias() {
+fun RegistroIncidencias(vm: IncidenciaViewModel) {
 
-    var titulo by rememberSaveable {
-        mutableStateOf("")
-    }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    val headerHeight = if (isLandscape) 140.dp else 300.dp
+    val surfaceTopPadding = if (isLandscape) 110.dp else 220.dp
+
+    // Estos dos valores son administrados por el ViewModel.
+    val titulo = vm.titulo
+    val prioridad = vm.prioridad
+
+    // La descripción continúa siendo un estado local de la interfaz.
     var descripcion by remember {
         mutableStateOf("")
-    }
-
-    var prioridad by remember {
-        mutableStateOf("Media")
     }
 
     val focusManager = LocalFocusManager.current
@@ -124,7 +155,7 @@ fun RegistroIncidencias() {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(300.dp)
+                .height(headerHeight)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
@@ -176,7 +207,7 @@ fun RegistroIncidencias() {
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(top = 220.dp),
+                .padding(top = surfaceTopPadding),
             color = Color.White,
             shape = RoundedCornerShape(
                 topStart = 32.dp,
@@ -224,7 +255,7 @@ fun RegistroIncidencias() {
                 // TÍTULO DE LA INCIDENCIA
                 OutlinedTextField(
                     value = titulo,
-                    onValueChange = { titulo = it },
+                    onValueChange = vm::actualizarTitulo,
                     label = {
                         Text("Título de la incidencia")
                     },
@@ -293,7 +324,7 @@ fun RegistroIncidencias() {
                         seleccionada = prioridad == "Baja",
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            prioridad = "Baja"
+                            vm.seleccionarPrioridad("Baja")
                             mensaje = "Prioridad seleccionada: Baja"
                             incidenciaCreada = false
                         }
@@ -304,7 +335,7 @@ fun RegistroIncidencias() {
                         seleccionada = prioridad == "Media",
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            prioridad = "Media"
+                            vm.seleccionarPrioridad("Media")
                             mensaje = "Prioridad seleccionada: Media"
                             incidenciaCreada = false
                         }
@@ -315,7 +346,7 @@ fun RegistroIncidencias() {
                         seleccionada = prioridad == "Alta",
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            prioridad = "Alta"
+                            vm.seleccionarPrioridad("Alta")
                             mensaje = "Prioridad seleccionada: Alta"
                             incidenciaCreada = false
                         }
@@ -342,7 +373,7 @@ fun RegistroIncidencias() {
 
                             incidenciaCreada = true
 
-                            titulo = ""
+                            vm.actualizarTitulo("")
                             descripcion = ""
                         }
 
@@ -610,6 +641,6 @@ fun PrioridadItem(
 fun RegistroIncidenciasPreview() {
 
     RegistroDeIncidenciasTheme {
-        RegistroIncidencias()
+        RegistroIncidencias(vm = IncidenciaViewModel())
     }
 }

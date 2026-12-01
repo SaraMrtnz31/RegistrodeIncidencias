@@ -13,8 +13,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.example.registrodeincidencias.viewmodel.IncidenciaViewModel
+import com.example.registrodeincidencias.viewmodel.IncidenciaViewModelFactory
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -46,24 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.example.registrodeincidencias.ui.theme.RegistroDeIncidenciasTheme
 
 // SARA PORTILLO 2924042022
-
 // ViewModel encargado de administrar el título y la prioridad de la incidencia.
-class IncidenciaViewModel : ViewModel() {
-
-    var titulo by mutableStateOf("")
-        private set
-
-    var prioridad by mutableStateOf("Media")
-        private set
-
-    fun actualizarTitulo(valor: String) {
-        titulo = valor
-    }
-
-    fun seleccionarPrioridad(valor: String) {
-        prioridad = valor
-    }
-}
 
 class MainActivity : ComponentActivity() {
 
@@ -80,9 +64,11 @@ class MainActivity : ComponentActivity() {
 
         enableEdgeToEdge()
 
-        // ViewModelProvider conserva la misma instancia durante cambios de configuración.
-        incidenciaViewModel = ViewModelProvider(this)[IncidenciaViewModel::class.java]
 
+        incidenciaViewModel = ViewModelProvider(
+            this,
+            IncidenciaViewModelFactory(application)
+        )[IncidenciaViewModel::class.java]
         setContent {
             RegistroDeIncidenciasTheme {
                 RegistroIncidencias(vm = incidenciaViewModel)
@@ -124,6 +110,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun RegistroIncidencias(vm: IncidenciaViewModel) {
 
+    val incidencias by vm.incidencias.collectAsState()
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -368,13 +355,19 @@ fun RegistroIncidencias(vm: IncidenciaViewModel) {
 
                         } else {
 
-                            mensaje =
-                                "Reporte creado: $titulo | Prioridad: $prioridad"
+                            vm.guardarIncidencia(
+                                titulo = titulo,
+                                descripcion = descripcion,
+                                prioridad = prioridad
+                            ) {
+                                mensaje =
+                                    "Reporte creado: $titulo | Prioridad: $prioridad"
 
-                            incidenciaCreada = true
+                                incidenciaCreada = true
 
-                            vm.actualizarTitulo("")
-                            descripcion = ""
+                                vm.actualizarTitulo("")
+                                descripcion = ""
+                            }
                         }
 
                         focusManager.clearFocus()
@@ -456,6 +449,68 @@ fun RegistroIncidencias(vm: IncidenciaViewModel) {
                             fontWeight = fontWeight,
                             textAlign = TextAlign.Center
                         )
+                    }
+                }
+
+                // LISTA DE INCIDENCIAS GUARDADAS
+                Text(
+                    text = "Incidencias registradas",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1E293B),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                )
+
+                if (incidencias.isEmpty()) {
+
+                    Text(
+                        text = "Aún no hay incidencias registradas",
+                        color = Color(0xFF64748B),
+                        fontSize = 14.sp
+                    )
+
+                } else {
+
+                    incidencias.forEach { incidencia ->
+
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = Color(0xFFF1F5F9)
+                            ),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+
+                                Text(
+                                    text = incidencia.titulo,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF1E293B)
+                                )
+
+                                Text(
+                                    text = incidencia.descripcion,
+                                    fontSize = 14.sp,
+                                    color = Color(0xFF475569)
+                                )
+
+                                Text(
+                                    text = "Prioridad: ${incidencia.prioridad}",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF2563EB)
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -633,14 +688,5 @@ fun PrioridadItem(
                 }
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun RegistroIncidenciasPreview() {
-
-    RegistroDeIncidenciasTheme {
-        RegistroIncidencias(vm = IncidenciaViewModel())
     }
 }

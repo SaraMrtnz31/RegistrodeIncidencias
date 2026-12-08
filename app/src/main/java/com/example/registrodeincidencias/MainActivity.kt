@@ -114,8 +114,8 @@ fun RegistroIncidencias(vm: IncidenciaViewModel) {
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    val headerHeight = if (isLandscape) 140.dp else 300.dp
-    val surfaceTopPadding = if (isLandscape) 110.dp else 220.dp
+    val headerHeight = if (isLandscape) 45.dp else 100.dp
+    val surfaceTopPadding = if (isLandscape) 35.dp else 75.dp
 
     // Estos dos valores son administrados por el ViewModel.
     val titulo = vm.titulo
